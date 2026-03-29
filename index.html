@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>Empoderada - Anamnese Capilar</title>
+  
+  <!-- Metatags para PWA e Mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+  <meta name="theme-color" content="#090a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Empoderada" />
+  
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192x192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-512x512.png" />
+
+  <!-- Google Fonts: Inter para tipografia moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos e Scripts Locais -->
+  <link rel="stylesheet" href="styles.css" />
+  
+  <!-- jsPDF para gerar o PDF - Cache no ServiceWorker -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="background-glow"></div>
+  <div class="background-glow secondary"></div>
+
+  <main class="app" role="main">
+    <!-- Coluna esquerda: branding e progresso -->
+    <section class="hero">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <img src="icons/icon-192x192.png" alt="Empoderada Logo" />
+        </div>
+        <h1 class="hero-title">
+          Empoderada <span>Capilar</span>
+        </h1>
+      </div>
+      <p class="hero-subtitle">
+        Um chatbot compassivo que guia sua cliente passo a passo e gera uma ficha de anamnese organizada e pronta.
+      </p>
+
+      <div class="hero-badges">
+        <span class="badge">Anamnese guiada</span>
+        <span class="badge">Acolhimento</span>
+        <span class="badge">PDF Inteligente</span>
+      </div>
+
+      <div class="progress-section">
+        <div class="step-header">
+          <span class="step-indicator" id="stepIndicator">Iniciando...</span>
+          <span class="step-percent" id="stepPercent">0%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar">
+            <div class="progress-glow"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="summary">
+        As respostas deste fluxo montam sua ficha. Ao final, clique em “Gerar PDF” para salvar o documento em formato "Empoderada - Ficha de Anamnese Capilar".
+      </p>
+    </section>
+
+    <!-- Coluna direita: Chatbot -->
+    <section class="chat" aria-label="Chatbot de anamnese capilar Empoderada">
+      <header class="chat-header">
+        <div class="chat-header-info">
+          <div class="chat-title">
+            Assistente Virtual
+            <span class="status-dot"></span>
+          </div>
+          <div class="chat-status" id="chatStatus">Conectado.</div>
+        </div>
+        <button class="btn btn-icon" type="button" id="restartBtn" title="Reiniciar Sessão">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </header>
+
+      <div class="chat-window glass-panel" id="chatWindow" aria-live="polite">
+        <!-- Bolhas do chat aparecerão aqui -->
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="Digite a resposta aqui..."
+            autocomplete="off"
+          />
+          <button class="btn btn-primary btn-send" type="button" id="sendBtn" aria-label="Enviar mensagem">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </div>
+      </div>
+      <p class="helper-text">
+        Dica: sinta-se à vontade para ser detalhista (ex.: "muita coceira na nuca desde o verão").
+      </p>
+
+      <div class="final-actions">
+        <button class="btn btn-secondary small" type="button" id="skipBtn">
+          Pular
+        </button>
+        <button class="btn btn-accent small" type="button" id="generatePdfBtn" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Gerar PDF
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Script de Registro do Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('ServiceWorker registrado com sucesso.', reg.scope))
+          .catch((err) => console.log('Falha no registro do ServiceWorker: ', err));
+      });
+    }
+  </script>
+</body>
+</html>
